@@ -87,7 +87,7 @@ class Settings(BaseSettings):
         description="API ключ TON Console",
     )
     nano_rpc_url: str = Field(
-        default="https://rpc.nano.to",
+        default="https://node.somenano.com/proxy",
         description="URL JSON-RPC узла Nano (XNO)",
     )
     nano_tracked_accounts: str = Field(

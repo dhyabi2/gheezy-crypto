@@ -4,7 +4,7 @@ Gheezy Crypto - Nano (XNO) Whale Tracker
 Отслеживание крупных транзакций в сети Nano через JSON-RPC узла.
 Nano — собственный layer-1 блокчейн: комиссий нет, адрес имеет вид
 nano_<60 символов>, минимальная единица — raw (1 XNO = 10^30 raw).
-Публичный узел по умолчанию: https://rpc.nano.to (ключ не нужен).
+Публичный узел по умолчанию: https://node.somenano.com/proxy (ключ не нужен).
 """
 
 import hashlib
@@ -21,7 +21,7 @@ from config import settings
 logger = structlog.get_logger()
 
 # Nano JSON-RPC (POST, поле action)
-NANO_RPC_URL = "https://rpc.nano.to"
+NANO_RPC_URL = "https://node.somenano.com/proxy"
 
 # 1 XNO = 10^30 raw
 RAW_PER_XNO = Decimal(10) ** 30

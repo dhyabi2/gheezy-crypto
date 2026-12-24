@@ -161,12 +161,14 @@ class NanoTracker:
                 continue
             raw = block.get("amount")
             to_address = contents.get("link_as_account")
-            # local_timestamp - время, когда узел увидел блок (секунды Unix)
+            # local_timestamp - время, когда узел увидел блок (секунды Unix).
+            # Для старых блоков (до 2019 г.) узел может вернуть "0": время неизвестно,
+            # поэтому None, а не текущее время, иначе старый перевод выглядит как новый.
             local_ts = str(block.get("local_timestamp") or "")
             timestamp = (
                 datetime.fromtimestamp(int(local_ts), tz=timezone.utc)
                 if local_ts.isdigit() and int(local_ts) > 0
-                else datetime.now(timezone.utc)
+                else None
             )
             if raw is None or not to_address:
                 continue

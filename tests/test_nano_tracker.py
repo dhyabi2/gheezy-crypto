@@ -78,3 +78,39 @@ async def test_get_account_transactions_filters_confirmed_sends(monkeypatch):
     assert txs[0].amount_xno == Decimal("100000")
     assert txs[0].confirmed is True
     assert txs[0].timestamp.timestamp() == 1700000000
+
+
+@pytest.mark.asyncio
+async def test_old_block_without_node_time_is_not_dated_now(monkeypatch):
+    """node.somenano.com answers local_timestamp "0" for blocks older than its own records.
+
+    Recorded from blocks_info on 2026-12-24 (Natrium donation account, height 46, a 2018 send).
+    """
+    tracker = NanoTracker()
+    tracker._xno_price = 1.0
+    tracker.min_value_usd = 50
+    old_send = "34F8FCC005AF5A183EE814DC8A7D8972DC32313B5A379946714783E99C91761E"
+
+    async def fake_rpc(action, **params):
+        if action == "account_history":
+            return {"history": [{"hash": old_send, "type": "send"}]}
+        if action == "blocks_info":
+            return {"blocks": {old_send: {
+                "block_account": "nano_1natrium1o3z5519ifou7xii8crpxpk8y65qmkih8e8bpsjri651oza8imdd",
+                "amount": "100644000000000000000000000000000",  # 100.644 XNO
+                "height": "46",
+                "local_timestamp": "0",
+                "confirmed": "true",
+                "subtype": "send",
+                "contents": {"link_as_account": "nano_3xemzomy4atzmq5u55mzzixqw9zxykyeyeiqia7rb1xy1saufpr8wzder1xh"},
+            }}}
+        return {}
+
+    monkeypatch.setattr(tracker, "_rpc", fake_rpc)
+
+    txs = await tracker.get_account_transactions(GENESIS, limit=10)
+
+    assert len(txs) == 1
+    assert txs[0].amount_xno == Decimal("100.644")
+    # unknown time stays unknown instead of being reported as the current moment
+    assert txs[0].timestamp is None

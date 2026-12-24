@@ -162,14 +162,12 @@ class NanoTracker:
             raw = block.get("amount")
             to_address = contents.get("link_as_account")
             # local_timestamp - время, когда узел увидел блок (секунды Unix).
-            # Для старых блоков (до 2019 г.) узел может вернуть "0": время неизвестно,
-            # поэтому None, а не текущее время, иначе старый перевод выглядит как новый.
+            # Для старых блоков (до 2019 г.) узел может вернуть "0": это не свежий перевод,
+            # пропускаем его, иначе он сохранился бы и показался с текущим временем.
             local_ts = str(block.get("local_timestamp") or "")
-            timestamp = (
-                datetime.fromtimestamp(int(local_ts), tz=timezone.utc)
-                if local_ts.isdigit() and int(local_ts) > 0
-                else None
-            )
+            if not (local_ts.isdigit() and int(local_ts) > 0):
+                continue
+            timestamp = datetime.fromtimestamp(int(local_ts), tz=timezone.utc)
             if raw is None or not to_address:
                 continue
             # Точное деление на 10^30 без потери точности (raw до 39 цифр)
